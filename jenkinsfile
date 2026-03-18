@@ -1,0 +1,58 @@
+pipeline {
+
+agent any
+
+stages {
+
+stage('Checkout') {
+
+steps {
+git 'https://github.com/parameswari-1212/devops-capstone-project.git'
+}
+
+}
+
+stage('Build Maven') {
+
+steps {
+sh 'mvn clean package'
+}
+
+}
+
+stage('Build Docker Image') {
+
+steps {
+sh 'docker build -t username/java-app:latest .'
+}
+
+}
+
+stage('Push Docker Image') {
+
+steps {
+withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+usernameVariable: 'divyadhandapani',
+passwordVariable: 'Divyadhandapani@2003')]) {
+
+sh 'docker login -u $USER -p $PASS'
+sh 'docker push username/java-app:latest'
+
+}
+
+}
+
+}
+
+stage('Deploy to Kubernetes') {
+
+steps {
+sh 'kubectl apply -f k8s/deployment.yaml'
+sh 'kubectl apply -f k8s/service.yaml'
+}
+
+}
+
+}
+
+}
